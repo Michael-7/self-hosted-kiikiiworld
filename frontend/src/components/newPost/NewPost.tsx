@@ -5,9 +5,10 @@ import styles from './NewPost.module.css';
 import { useAuth } from '../../hooks/useAuth';
 import { API_URL } from '../../lib/api';
 
-type NewPostType = 'Quote' | 'Story' | 'Photo' | 'Video';
+type NewPostType = 'Quote' | 'Story' | 'Photo' | 'Video' | 'Audio';
 
 const MAX_IMAGES = 10;
+const MAX_AUDIO_BYTES = 300_000_000; // must match MaxAudioBytes in MediaEndpoints
 
 // Must match the backend's check in PostsEndpoints: privacy-enhanced embed url, 11-char video id.
 const YOUTUBE_NOCOOKIE_EMBED = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}(\?[^\s"'<>]*)?$/;
@@ -25,9 +26,12 @@ export function NewPost() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [images, setImages] = useState<File[]>([]);
+  const [audio, setAudio] = useState<File | null>(null);
   const [videoUrl, setVideoUrl] = useState('');
   const [createdAt, setCreatedAt] = useState(nowForDateTimeInput);
   const [imageInputKey, setImageInputKey] = useState(0);
+  const [audioInputKey, setAudioInputKey] = useState(0);
+  const [uploadingAudio, setUploadingAudio] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
@@ -47,6 +51,11 @@ export function NewPost() {
 
     if (type === 'Video' && !YOUTUBE_NOCOOKIE_EMBED.test(videoUrl.trim())) {
       setError('Use a YouTube embed url like https://www.youtube-nocookie.com/embed/<video id>.');
+      return;
+    }
+
+    if (type === 'Audio' && !audio) {
+      setError('Choose an mp3 file.');
       return;
     }
 
@@ -98,17 +107,39 @@ export function NewPost() {
         }
       }
 
+      if (type === 'Audio' && audio) {
+        const formData = new FormData();
+        formData.append('file', audio);
+
+        setUploadingAudio(true);
+        const audioRes = await fetch(`${API_URL}/posts/${post.id}/audio`, {
+          method: 'POST',
+          credentials: 'include',
+          body: formData,
+        });
+
+        if (!audioRes.ok) {
+          await fetch(`${API_URL}/posts/${post.id}`, { method: 'DELETE', credentials: 'include' });
+          const message = audioRes.status === 400 ? await audioRes.text().catch(() => '') : '';
+          setError(`Audio upload failed${message ? `: ${message.replace(/^"|"$/g, '')}` : ''}, so the post was not created.`);
+          return;
+        }
+      }
+
       setTitle('');
       setBody('');
       setVideoUrl('');
       setCreatedAt(nowForDateTimeInput());
       setImages([]);
       setImageInputKey((key) => key + 1);
+      setAudio(null);
+      setAudioInputKey((key) => key + 1);
       setSuccess(true);
     } catch {
       setError('Network error. Please try again.');
     } finally {
       setSubmitting(false);
+      setUploadingAudio(false);
     }
   };
 
@@ -116,6 +147,24 @@ export function NewPost() {
     const files = Array.from(event.target.files ?? []);
     setError(files.length > MAX_IMAGES ? `You can attach up to ${MAX_IMAGES} images.` : null);
     setImages(files.slice(0, MAX_IMAGES));
+  };
+
+  const handleAudioChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+    if (file && !file.name.toLowerCase().endsWith('.mp3')) {
+      setError('Only mp3 files are supported.');
+      setAudio(null);
+      setAudioInputKey((key) => key + 1);
+      return;
+    }
+    if (file && file.size > MAX_AUDIO_BYTES) {
+      setError('Audio too large (max 300MB).');
+      setAudio(null);
+      setAudioInputKey((key) => key + 1);
+      return;
+    }
+    setError(null);
+    setAudio(file);
   };
 
   const removeImage = (index: number) => {
@@ -139,7 +188,7 @@ export function NewPost() {
             onChange={(event) => {
               const newType = event.target.value as NewPostType;
               setType(newType);
-              if (newType === 'Photo' || newType === 'Video') {
+              if (newType === 'Photo' || newType === 'Video' || newType === 'Audio') {
                 setBody('');
               }
               if (newType !== 'Photo') {
@@ -149,12 +198,17 @@ export function NewPost() {
               if (newType !== 'Video') {
                 setVideoUrl('');
               }
+              if (newType !== 'Audio') {
+                setAudio(null);
+                setAudioInputKey((key) => key + 1);
+              }
             }}
           >
             <option value="Photo">Photo</option>
             <option value="Quote">Quote</option>
             <option value="Story">Story</option>
             <option value="Video">Video</option>
+            <option value="Audio">Audio</option>
           </select>
         </label>
 
@@ -198,6 +252,13 @@ export function NewPost() {
           </label>
         )}
 
+        {type === 'Audio' && (
+          <label className={styles.field}>
+            <span>Mp3 file</span>
+            <input key={audioInputKey} type="file" accept=".mp3,audio/mpeg" onChange={handleAudioChange} required />
+          </label>
+        )}
+
         {type === 'Photo' && images.length > 0 && (
           <ul className={styles.imageList}>
             {images.map((file, index) => (
@@ -215,7 +276,7 @@ export function NewPost() {
         {success && <p className={styles.success}>Post created.</p>}
 
         <button type="submit" className={styles.submit} disabled={submitting}>
-          {submitting ? 'Posting…' : 'Create post'}
+          {uploadingAudio ? 'Uploading audio…' : submitting ? 'Posting…' : 'Create post'}
         </button>
       </form>
     </div>

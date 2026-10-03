@@ -9,15 +9,28 @@ public class MediaStorage
     public string DataDir { get; }
     public string ImageOriginalDir { get; }
     public string ImageOptimizedDir { get; }
+    public string AudioDir { get; }
 
     public MediaStorage(string dataDir)
     {
         DataDir = Path.GetFullPath(dataDir);
         ImageOriginalDir = Path.Combine(DataDir, "media", "images", "original");
         ImageOptimizedDir = Path.Combine(DataDir, "media", "images", "optimized");
+        AudioDir = Path.Combine(DataDir, "media", "audio");
 
         Directory.CreateDirectory(ImageOriginalDir);
         Directory.CreateDirectory(ImageOptimizedDir);
+        Directory.CreateDirectory(AudioDir);
+    }
+
+    // Stored as-is; served by the /media static files middleware, which handles range requests for seeking.
+    public async Task<string> SaveAudioAsync(Stream source)
+    {
+        var fileName = $"{Guid.NewGuid():N}.mp3";
+        await using (var fs = File.Create(Path.Combine(AudioDir, fileName)))
+            await source.CopyToAsync(fs);
+
+        return $"/media/audio/{fileName}";
     }
 
     // Stores the untouched original next to a 640px-wide webp for display.

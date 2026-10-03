@@ -10,7 +10,8 @@ public enum CreatePostType
     Quote,
     Story,
     Photo,
-    Video
+    Video,
+    Audio
 }
 
 public class CreatePostDto

@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import styles from './Post.module.css';
 import type { Post as PostModel } from '../../types/post';
 import { API_URL } from '../../lib/api';
+import { AudioPlayer } from '../audioPlayer/AudioPlayer';
 
 function formatDate(inputDate: string): string {
   return new Date(inputDate).toLocaleDateString('en-US', {
@@ -39,6 +40,8 @@ export function Post({ post }: { post: PostModel }) {
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
+          ) : media[imageIndex].type === 'Audio' ? (
+            <AudioPlayer src={resolveMediaUrl(media[imageIndex].url)} title={post.title ?? 'Audio'} />
           ) : (
             <a
               className={styles.imageLink}
