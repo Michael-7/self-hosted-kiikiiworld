@@ -12,6 +12,13 @@ const MAX_IMAGES = 10;
 // Must match the backend's check in PostsEndpoints: privacy-enhanced embed url, 11-char video id.
 const YOUTUBE_NOCOOKIE_EMBED = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}(\?[^\s"'<>]*)?$/;
 
+// Local "YYYY-MM-DDTHH:mm", the format a datetime-local input expects.
+function nowForDateTimeInput(): string {
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  return now.toISOString().slice(0, 16);
+}
+
 export function NewPost() {
   const { status } = useAuth();
   const [type, setType] = useState<NewPostType>('Quote');
@@ -19,6 +26,7 @@ export function NewPost() {
   const [body, setBody] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [videoUrl, setVideoUrl] = useState('');
+  const [createdAt, setCreatedAt] = useState(nowForDateTimeInput);
   const [imageInputKey, setImageInputKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -49,7 +57,14 @@ export function NewPost() {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, title, body, videoUrl: type === 'Video' ? videoUrl.trim() : null }),
+        body: JSON.stringify({
+          type,
+          title,
+          body,
+          videoUrl: type === 'Video' ? videoUrl.trim() : null,
+          // Sent as typed (no timezone), so the post shows exactly the picked date and time.
+          createdAt: createdAt || null,
+        }),
       });
 
       if (!res.ok) {
@@ -86,6 +101,7 @@ export function NewPost() {
       setTitle('');
       setBody('');
       setVideoUrl('');
+      setCreatedAt(nowForDateTimeInput());
       setImages([]);
       setImageInputKey((key) => key + 1);
       setSuccess(true);
@@ -145,6 +161,12 @@ export function NewPost() {
         <label className={styles.field}>
           <span>Title</span>
           <input type="text" value={title} onChange={(event) => setTitle(event.target.value)} maxLength={200} required />
+        </label>
+
+        <label className={styles.field}>
+          <span>Date &amp; time</span>
+          <input type="datetime-local" value={createdAt} onChange={(event) => setCreatedAt(event.target.value)} />
+          <span className={styles.hint}>Change to backdate the post. Leave empty to use the time it's posted.</span>
         </label>
 
         {(type === 'Quote' || type === 'Story') && (

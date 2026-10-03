@@ -85,7 +85,7 @@ public static class PostsEndpoints
 
             Post post = new()
             {
-                CreatedAt = DateTime.UtcNow,
+                CreatedAt = dto.CreatedAt ?? DateTime.UtcNow,
                 UpdatedAt = DateTime.UtcNow,
                 PostTypeId = postType.Id,
                 Title = dto.Title,
