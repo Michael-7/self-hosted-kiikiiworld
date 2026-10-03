@@ -14,6 +14,9 @@ export function Welcome({ onLogout }: WelcomeProps) {
         <Link to="/login/new" className={styles.newPost}>
           New post
         </Link>
+        <Link to="/login/downloads" className={styles.downloads}>
+          Downloads
+        </Link>
         <button className={styles.logout} onClick={onLogout}>
           Log out
         </button>

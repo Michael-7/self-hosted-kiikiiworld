@@ -6,9 +6,12 @@ services:
     volumes:
       - ./data:/data # DB + media, survives rebuilds
       - ./backend/import_data/photos:/import/photos:ro # old-site photos, copied into /data on first start
+      - /srv/data/files/yt-dlp:/downloads # samba share, yt-dlp downloads from the admin page
     environment:
       - DataDir=/data
       - ImportPhotosDir=/import/photos
+      - Downloads__Dir=/downloads
+      - Downloads__AutoUpdate=true
       - Auth__AdminUsername=${ADMIN_USERNAME}
       - Auth__AdminPassword=${ADMIN_PASSWORD}
       - Cors__AllowedOrigins__0=${FRONTEND_ORIGIN}

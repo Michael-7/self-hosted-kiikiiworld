@@ -39,6 +39,7 @@
   padding: var(--spacing-sm) var(--spacing-md);
 }
 
+.downloads,
 .logout {
   appearance: none;
   cursor: pointer;
@@ -47,5 +48,6 @@
   font-family: var(--accent-font);
   font-size: var(--font-size-sm);
   color: var(--color-text);
+  text-decoration: none;
   padding: var(--spacing-sm) var(--spacing-md);
 }

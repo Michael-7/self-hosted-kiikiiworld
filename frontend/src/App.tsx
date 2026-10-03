@@ -4,6 +4,7 @@ import { Nav } from './components/nav/Nav';
 import { Posts } from './components/posts/Posts';
 import { Login } from './components/login/Login';
 import { NewPost } from './components/newPost/NewPost';
+import { Downloads } from './components/downloads/Downloads';
 
 function Home() {
   return (
@@ -22,6 +23,7 @@ export function App() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/login/new" element={<NewPost />} />
+      <Route path="/login/downloads" element={<Downloads />} />
     </Routes>
   );
 }

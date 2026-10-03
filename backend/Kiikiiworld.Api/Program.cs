@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Kiikiiworld.Api.Data;
+using Kiikiiworld.Api.Downloads;
 using Kiikiiworld.Api.Endpoints;
 using Kiikiiworld.Api.Models;
 using Kiikiiworld.Api.Options;
@@ -42,6 +43,16 @@ builder.Services.AddCors(options =>
 builder.Services.AddSingleton(new MediaStorage(dataDir));
 
 builder.Services.Configure<AuthOptions>(builder.Configuration.GetSection("Auth"));
+
+builder.Services.Configure<DownloadOptions>(builder.Configuration.GetSection("Downloads"));
+builder.Services.PostConfigure<DownloadOptions>(options =>
+{
+    // Defaults keep everything under dataDir; docker points Dir at the samba share instead.
+    options.Dir = Path.GetFullPath(string.IsNullOrEmpty(options.Dir) ? Path.Combine(dataDir, "downloads") : options.Dir);
+    options.TempDir = Path.GetFullPath(string.IsNullOrEmpty(options.TempDir) ? Path.Combine(dataDir, "downloads-tmp") : options.TempDir);
+});
+builder.Services.AddSingleton<DownloadQueue>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<DownloadQueue>());
 
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -109,6 +120,7 @@ app.UseAuthorization();
 app.MapAuthEndpoints();
 app.MapPostEndpoints();
 app.MapMediaEndpoints();
+app.MapDownloadEndpoints();
 
 app.MigrateDB();
 await app.ImportLegacyPhotosAsync(importPhotosDir);
