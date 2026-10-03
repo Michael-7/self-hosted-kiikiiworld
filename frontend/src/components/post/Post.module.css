@@ -10,6 +10,17 @@
   position: relative;
 }
 
+.imageLink {
+  display: block;
+}
+
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+}
+
 .image {
   height: auto;
   width: 100%;

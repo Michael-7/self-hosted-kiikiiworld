@@ -30,11 +30,29 @@ export function Post({ post }: { post: PostModel }) {
     <div className={styles.post}>
       {media.length > 0 && (
         <div className={styles.gallery}>
-          <img
-            className={styles.image}
-            src={resolveMediaUrl(media[imageIndex].url)}
-            alt={post.title ?? ''}
-          />
+          {media[imageIndex].type === 'Video' ? (
+            <iframe
+              className={styles.video}
+              src={media[imageIndex].url}
+              title={post.title ?? 'YouTube video'}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          ) : (
+            <a
+              className={styles.imageLink}
+              href={resolveMediaUrl(media[imageIndex].originalUrl ?? media[imageIndex].url)}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                className={styles.image}
+                src={resolveMediaUrl(media[imageIndex].url)}
+                alt={post.title ?? ''}
+              />
+            </a>
+          )}
           {hasMultipleImages && (
             <>
               <button
