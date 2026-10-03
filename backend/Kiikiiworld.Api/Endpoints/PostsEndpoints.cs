@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Kiikiiworld.Api.Data;
 using Kiikiiworld.Api.Dtos;
 using Kiikiiworld.Api.Models;
@@ -8,6 +9,11 @@ namespace Kiikiiworld.Api.Endpoints;
 
 public static class PostsEndpoints
 {
+    // Video posts are embedded straight into the page, so only accept YouTube's privacy-enhanced
+    // embed host. 11-char video id, optional query string (e.g. ?si=... or ?start=30).
+    private static readonly Regex YouTubeNoCookieEmbed =
+        new(@"^https://www\.youtube-nocookie\.com/embed/[A-Za-z0-9_-]{11}(\?[^\s""'<>]*)?$", RegexOptions.Compiled);
+
     public static void MapPostEndpoints(this WebApplication app)
     {
         var group = app.MapGroup("/posts");
@@ -68,6 +74,15 @@ public static class PostsEndpoints
                 return Results.Problem($"Unknown post type '{dto.Type}'.");
             }
 
+            var videoUrl = dto.VideoUrl?.Trim();
+            if (dto.Type == CreatePostType.Video && (videoUrl is null || !YouTubeNoCookieEmbed.IsMatch(videoUrl)))
+            {
+                return Results.ValidationProblem(new Dictionary<string, string[]>
+                {
+                    ["videoUrl"] = ["Must be a YouTube embed url like https://www.youtube-nocookie.com/embed/<video id>."],
+                });
+            }
+
             Post post = new()
             {
                 CreatedAt = DateTime.UtcNow,
@@ -76,6 +91,11 @@ public static class PostsEndpoints
                 Title = dto.Title,
                 Body = dto.Body,
             };
+
+            if (dto.Type == CreatePostType.Video)
+            {
+                post.Media.Add(new Media { Type = MediaType.Video, Title = dto.Title, Url = videoUrl! });
+            }
 
             dbContext.Add(post);
             await dbContext.SaveChangesAsync();

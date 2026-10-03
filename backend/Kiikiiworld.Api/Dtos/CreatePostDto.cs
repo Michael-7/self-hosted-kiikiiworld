@@ -9,7 +9,8 @@ public enum CreatePostType
 {
     Quote,
     Story,
-    Photo
+    Photo,
+    Video
 }
 
 public class CreatePostDto
@@ -24,4 +25,8 @@ public class CreatePostDto
 
     // Optional — Photo posts are typically image-first with just a caption in Title.
     public string? Body { get; set; }
+
+    // Required for Video posts: a https://www.youtube-nocookie.com/embed/<id> url.
+    [MaxLength(500)]
+    public string? VideoUrl { get; set; }
 }

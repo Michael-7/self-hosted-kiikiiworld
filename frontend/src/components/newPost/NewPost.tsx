@@ -5,9 +5,12 @@ import styles from './NewPost.module.css';
 import { useAuth } from '../../hooks/useAuth';
 import { API_URL } from '../../lib/api';
 
-type NewPostType = 'Quote' | 'Story' | 'Photo';
+type NewPostType = 'Quote' | 'Story' | 'Photo' | 'Video';
 
 const MAX_IMAGES = 10;
+
+// Must match the backend's check in PostsEndpoints: privacy-enhanced embed url, 11-char video id.
+const YOUTUBE_NOCOOKIE_EMBED = /^https:\/\/www\.youtube-nocookie\.com\/embed\/[A-Za-z0-9_-]{11}(\?[^\s"'<>]*)?$/;
 
 export function NewPost() {
   const { status } = useAuth();
@@ -15,6 +18,7 @@ export function NewPost() {
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
   const [images, setImages] = useState<File[]>([]);
+  const [videoUrl, setVideoUrl] = useState('');
   const [imageInputKey, setImageInputKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -30,20 +34,33 @@ export function NewPost() {
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSubmitting(true);
     setError(null);
     setSuccess(false);
+
+    if (type === 'Video' && !YOUTUBE_NOCOOKIE_EMBED.test(videoUrl.trim())) {
+      setError('Use a YouTube embed url like https://www.youtube-nocookie.com/embed/<video id>.');
+      return;
+    }
+
+    setSubmitting(true);
 
     try {
       const res = await fetch(`${API_URL}/posts/`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, title, body }),
+        body: JSON.stringify({ type, title, body, videoUrl: type === 'Video' ? videoUrl.trim() : null }),
       });
 
       if (!res.ok) {
-        setError(res.status === 401 ? 'Session expired. Please log in again.' : 'Failed to create post.');
+        if (res.status === 401) {
+          setError('Session expired. Please log in again.');
+        } else {
+          // Validation failures come back as { errors: { field: [message] } }.
+          const problem = await res.json().catch(() => null);
+          const firstError = problem?.errors && Object.values<string[]>(problem.errors)[0]?.[0];
+          setError(firstError ?? 'Failed to create post.');
+        }
         return;
       }
 
@@ -68,6 +85,7 @@ export function NewPost() {
 
       setTitle('');
       setBody('');
+      setVideoUrl('');
       setImages([]);
       setImageInputKey((key) => key + 1);
       setSuccess(true);
@@ -105,17 +123,22 @@ export function NewPost() {
             onChange={(event) => {
               const newType = event.target.value as NewPostType;
               setType(newType);
-              if (newType === 'Photo') {
+              if (newType === 'Photo' || newType === 'Video') {
                 setBody('');
-              } else {
+              }
+              if (newType !== 'Photo') {
                 setImages([]);
                 setImageInputKey((key) => key + 1);
+              }
+              if (newType !== 'Video') {
+                setVideoUrl('');
               }
             }}
           >
             <option value="Photo">Photo</option>
             <option value="Quote">Quote</option>
             <option value="Story">Story</option>
+            <option value="Video">Video</option>
           </select>
         </label>
 
@@ -135,6 +158,21 @@ export function NewPost() {
           <label className={styles.field}>
             <span>Images (up to {MAX_IMAGES})</span>
             <input key={imageInputKey} type="file" accept="image/*" multiple onChange={handleImagesChange} />
+          </label>
+        )}
+
+        {type === 'Video' && (
+          <label className={styles.field}>
+            <span>YouTube embed url</span>
+            <input
+              type="url"
+              value={videoUrl}
+              onChange={(event) => setVideoUrl(event.target.value)}
+              placeholder="https://www.youtube-nocookie.com/embed/..."
+              maxLength={500}
+              required
+            />
+            <span className={styles.hint}>YouTube → Share → Embed → enable privacy-enhanced mode, copy the src url.</span>
           </label>
         )}
 

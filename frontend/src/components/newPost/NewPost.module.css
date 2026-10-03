@@ -142,3 +142,7 @@
   opacity: 0.6;
   cursor: default;
 }
+
+.hint {
+  opacity: 0.7;
+}
