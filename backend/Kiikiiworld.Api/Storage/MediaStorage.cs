@@ -1,3 +1,7 @@
+using SixLabors.ImageSharp;
+using SixLabors.ImageSharp.Formats.Webp;
+using SixLabors.ImageSharp.Processing;
+
 namespace Kiikiiworld.Api.Storage;
 
 public class MediaStorage
@@ -14,6 +18,32 @@ public class MediaStorage
 
         Directory.CreateDirectory(ImageOriginalDir);
         Directory.CreateDirectory(ImageOptimizedDir);
+    }
+
+    // Stores the untouched original next to a 640px-wide webp for display.
+    // Expects `source` to hold the bytes `image` was decoded from, and mutates `image`.
+    public async Task<(string Url, string OriginalUrl)> SaveImageAsync(Image image, Stream source)
+    {
+        var id = Guid.NewGuid().ToString("N");
+        var ext = image.Metadata.DecodedImageFormat?.FileExtensions.FirstOrDefault() ?? "img";
+
+        source.Position = 0;
+        var originalFileName = $"{id}.{ext}";
+        await using (var fs = File.Create(Path.Combine(ImageOriginalDir, originalFileName)))
+            await source.CopyToAsync(fs);
+
+        image.Mutate(x => x.Resize(new ResizeOptions
+        {
+            Size = new Size(640, 0),
+            Mode = ResizeMode.Max,
+        }));
+
+        var optimizedFileName = $"{id}.webp";
+        await image.SaveAsWebpAsync(
+            Path.Combine(ImageOptimizedDir, optimizedFileName),
+            new WebpEncoder { FileFormat = WebpFileFormatType.Lossy, Quality = 80 });
+
+        return ($"/media/images/optimized/{optimizedFileName}", $"/media/images/original/{originalFileName}");
     }
 
     // Legacy Media rows (seeded from the old S3-backed site) point Url/OriginalUrl at

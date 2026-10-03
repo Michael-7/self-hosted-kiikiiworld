@@ -3,8 +3,6 @@ using Kiikiiworld.Api.Dtos;
 using Kiikiiworld.Api.Models;
 using Kiikiiworld.Api.Storage;
 using SixLabors.ImageSharp;
-using SixLabors.ImageSharp.Formats.Webp;
-using SixLabors.ImageSharp.Processing;
 
 namespace Kiikiiworld.Api.Endpoints;
 
@@ -38,31 +36,14 @@ public static class MediaEndpoints
 
             using (image)
             {
-                var id = Guid.NewGuid().ToString("N");
-                var ext = image.Metadata.DecodedImageFormat?.FileExtensions.FirstOrDefault() ?? "img";
-
-                buffer.Position = 0;
-                var originalPath = Path.Combine(storage.ImageOriginalDir, $"{id}.{ext}");
-                await using (var fs = File.Create(originalPath))
-                    await buffer.CopyToAsync(fs);
-
-                image.Mutate(x => x.Resize(new ResizeOptions
-                {
-                    Size = new Size(640, 0),
-                    Mode = ResizeMode.Max,
-                }));
-
-                var optimizedFileName = $"{id}.webp";
-                await image.SaveAsWebpAsync(
-                    Path.Combine(storage.ImageOptimizedDir, optimizedFileName),
-                    new WebpEncoder { FileFormat = WebpFileFormatType.Lossy, Quality = 80 });
+                var (url, originalUrl) = await storage.SaveImageAsync(image, buffer);
 
                 var media = new Media
                 {
                     Type = MediaType.Image,
                     Title = post.Title ?? file.FileName,
-                    Url = $"/media/images/optimized/{optimizedFileName}",
-                    OriginalUrl = $"/media/images/original/{id}.{ext}",
+                    Url = url,
+                    OriginalUrl = originalUrl,
                     PostId = postId,
                 };
 

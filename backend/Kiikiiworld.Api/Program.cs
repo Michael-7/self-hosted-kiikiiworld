@@ -14,6 +14,8 @@ const string FrontendCorsPolicy = "FrontendCorsPolicy";
 const string LoginRateLimiterPolicy = "login";
 
 var dataDir = builder.Configuration["DataDir"] ?? "data";
+// Photos from the old site, picked up on startup for any seeded post still pointing at S3.
+var importPhotosDir = builder.Configuration["ImportPhotosDir"] ?? Path.Combine("..", "import_data", "photos");
 Directory.CreateDirectory(dataDir);
 
 // Add services to the container.
@@ -109,5 +111,6 @@ app.MapPostEndpoints();
 app.MapMediaEndpoints();
 
 app.MigrateDB();
+await app.ImportLegacyPhotosAsync(importPhotosDir);
 
 app.Run();

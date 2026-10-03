@@ -5,9 +5,22 @@ services:
       - "5199:8080" # LAN-reachable, not 127.0.0.1-only — auth is the security boundary now
     volumes:
       - ./data:/data # DB + media, survives rebuilds
+      - ./backend/import_data/photos:/import/photos:ro # old-site photos, copied into /data on first start
     environment:
       - DataDir=/data
+      - ImportPhotosDir=/import/photos
       - Auth__AdminUsername=${ADMIN_USERNAME}
-      - Auth__AdminPasswordHash=${ADMIN_PASSWORD_HASH}
+      - Auth__AdminPassword=${ADMIN_PASSWORD}
       - Cors__AllowedOrigins__0=${FRONTEND_ORIGIN}
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=${API_URL} # the address the *browser* uses to reach the api
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
     restart: unless-stopped
