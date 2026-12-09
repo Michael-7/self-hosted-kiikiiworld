@@ -121,6 +121,7 @@ app.MapAuthEndpoints();
 app.MapPostEndpoints();
 app.MapMediaEndpoints();
 app.MapDownloadEndpoints();
+app.MapHabitEndpoints();
 
 app.MigrateDB();
 await app.ImportLegacyPhotosAsync(importPhotosDir);

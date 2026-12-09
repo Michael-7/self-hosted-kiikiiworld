@@ -17,6 +17,68 @@ namespace Kiikiiworld.Api.Data.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.9");
 
+            modelBuilder.Entity("Kiikiiworld.Api.Models.Habit", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Archived")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("MemosEnabled")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Habits");
+                });
+
+            modelBuilder.Entity("Kiikiiworld.Api.Models.HabitEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Done")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HabitId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Memo")
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("Minutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HabitId", "Date")
+                        .IsUnique();
+
+                    b.ToTable("HabitEntries");
+                });
+
             modelBuilder.Entity("Kiikiiworld.Api.Models.Media", b =>
                 {
                     b.Property<int>("Id")
@@ -97,6 +159,17 @@ namespace Kiikiiworld.Api.Data.Migrations
                     b.ToTable("PostTypes");
                 });
 
+            modelBuilder.Entity("Kiikiiworld.Api.Models.HabitEntry", b =>
+                {
+                    b.HasOne("Kiikiiworld.Api.Models.Habit", "Habit")
+                        .WithMany("Entries")
+                        .HasForeignKey("HabitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Habit");
+                });
+
             modelBuilder.Entity("Kiikiiworld.Api.Models.Media", b =>
                 {
                     b.HasOne("Kiikiiworld.Api.Models.Post", "Post")
@@ -117,6 +190,11 @@ namespace Kiikiiworld.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("Kiikiiworld.Api.Models.Habit", b =>
+                {
+                    b.Navigation("Entries");
                 });
 
             modelBuilder.Entity("Kiikiiworld.Api.Models.Post", b =>
