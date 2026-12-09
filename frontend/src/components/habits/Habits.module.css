@@ -1,0 +1,263 @@
+/* Built for a black-and-white e-ink screen: fixed black on white (ignores dark mode),
+   hard borders, no transitions or hover-only states. */
+
+.page {
+  color-scheme: light;
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  background: #fff;
+  color: #000;
+  font-family: var(--primary-font);
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xl);
+  max-width: 520px;
+  min-width: 0;
+  padding: var(--spacing-md);
+  box-sizing: border-box;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--accent-font);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.nav {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.nav a {
+  color: #000;
+  font-size: 1rem;
+}
+
+.habit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  min-width: 0;
+}
+
+.habitName {
+  margin: 0;
+  font-family: var(--primary-font);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+/* --- Grid: 7 rows (Mon..Sun), weeks flow left to right --- */
+
+.gridScroll {
+  max-width: 100%;
+  overflow-x: auto;
+  /* room so the selected-day outline isn't clipped by the scroll box */
+  padding: 4px;
+  margin: -4px;
+}
+
+.grid {
+  display: grid;
+  width: max-content;
+  grid-template-rows: repeat(7, 16px);
+  grid-auto-columns: 16px;
+  grid-auto-flow: column;
+  gap: 4px;
+}
+
+.cell {
+  appearance: none;
+  display: block;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  border: 1px solid #666;
+  background: #fff;
+}
+
+button.cell {
+  cursor: pointer;
+}
+
+/* Evenly spaced grey steps so each one stays distinct on a 16-level e-ink panel. */
+.shade5 {
+  background: #d0d0d0;
+}
+
+.shade10 {
+  background: #a8a8a8;
+}
+
+.shade20 {
+  background: #808080;
+}
+
+.shade30 {
+  background: #505050;
+}
+
+.shadeMore {
+  background: #1a1a1a;
+}
+
+.future {
+  border-color: #ccc;
+}
+
+.selected {
+  outline: 3px solid #000;
+  outline-offset: 1px;
+}
+
+/* --- Controls --- */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-xsm);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.button {
+  appearance: none;
+  cursor: pointer;
+  min-height: 32px;
+  padding: 4px 6px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font-family: var(--primary-font);
+  font-size: 1rem;
+}
+
+.active {
+  background: #000;
+  color: #fff;
+}
+
+.button:disabled {
+  border-color: #999;
+  color: #999;
+  cursor: default;
+}
+
+.memo,
+.input {
+  padding: 6px;
+  border: 1px solid #000;
+  border-radius: 0;
+  background: #fff;
+  color: #000;
+  font-family: var(--primary-font);
+  font-size: 1rem;
+  box-sizing: border-box;
+}
+
+.memo {
+  width: 100%;
+  min-height: 44px;
+  resize: vertical;
+}
+
+.memo:focus,
+.input:focus {
+  outline: 2px solid #000;
+  outline-offset: 0;
+}
+
+.note,
+.error,
+.selectedDay {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.error {
+  padding: var(--spacing-sm);
+  border: 2px solid #000;
+  font-weight: 600;
+}
+
+.selectedDay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.note a {
+  color: #000;
+}
+
+/* --- Manage --- */
+
+.manage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid #000;
+}
+
+.manageList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.manageItem,
+.addForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.manageRow {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.manageRow .input {
+  flex: 1;
+  min-width: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xsm);
+  min-height: 32px;
+}
+
+.toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: #000;
+}

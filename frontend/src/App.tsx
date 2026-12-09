@@ -5,6 +5,8 @@ import { Posts } from './components/posts/Posts';
 import { Login } from './components/login/Login';
 import { NewPost } from './components/newPost/NewPost';
 import { Downloads } from './components/downloads/Downloads';
+import { HabitTracker } from './components/habits/HabitTracker';
+import { HabitHistory } from './components/habits/HabitHistory';
 
 function Home() {
   return (
@@ -24,6 +26,8 @@ export function App() {
       <Route path="/login" element={<Login />} />
       <Route path="/login/new" element={<NewPost />} />
       <Route path="/login/downloads" element={<Downloads />} />
+      <Route path="/login/habits" element={<HabitTracker />} />
+      <Route path="/login/habits/history" element={<HabitHistory />} />
     </Routes>
   );
 }
